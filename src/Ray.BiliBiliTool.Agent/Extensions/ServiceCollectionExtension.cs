@@ -106,7 +106,10 @@ public static class ServiceCollectionExtension
         );
 
         //qinglong
-        var qinglongHost = configuration["QL_URL"] ?? "http://localhost:5600";
+        var qinglongHost = NormalizePanelUrl(
+            configuration["QL_URL"] ?? configuration["Ray_QL_URL"],
+            "http://127.0.0.1:5700"
+        );
         services
             .AddRefitClient<IQingLongApi>()
             .ConfigureHttpClient(
@@ -125,7 +128,7 @@ public static class ServiceCollectionExtension
             .AddPolicyHandler(BiliResiliencePolicies.ReadOnlyPolicy());
 
         //baihu
-        var baihuHost = configuration["BA_URL"] ?? "http://localhost:8052";
+        var baihuHost = NormalizePanelUrl(configuration["BA_URL"], "http://localhost:8052");
         services
             .AddRefitClient<IBaihuApi>()
             .ConfigureHttpClient(
@@ -143,7 +146,7 @@ public static class ServiceCollectionExtension
             .AddPolicyHandler(BiliResiliencePolicies.ReadOnlyPolicy());
 
         //daidai（呆呆面板原生 Open API）
-        var daidaiHost = configuration["DaiDai_URL"] ?? "http://127.0.0.1:5700";
+        var daidaiHost = NormalizePanelUrl(configuration["DaiDai_URL"], "http://127.0.0.1:5700");
         services
             .AddRefitClient<IDaiDaiApi>()
             .ConfigureHttpClient(
@@ -262,7 +265,7 @@ public static class ServiceCollectionExtension
     }
 
     private static readonly Regex _sensitiveRegex = new(
-        @"(?<prefix>[?&; ]|^)(?<key>csrf|bili_jct|SESSDATA|access_key|access_token|refresh_token|app_secret|api_key|password|pwd|token|buvid3|buvid4)(?<rest>=[^&;]*)?",
+        @"(?<prefix>[?&; ""']|^)(?<key>csrf|bili_jct|SESSDATA|DedeUserID|DedeUserID__ckMd5|sid|b_nut|access_key|access_token|refresh_token|app_secret|api_key|password|pwd|token|buvid3|buvid4)(?<rest>\s*[:=]\s*[^&;""',\s}]*)?",
         RegexOptions.IgnoreCase | RegexOptions.Compiled
     );
 
@@ -316,11 +319,32 @@ public static class ServiceCollectionExtension
         return sb.ToString();
     }
 
-    private static string Mask(string text) =>
-        _sensitiveRegex.Replace(
-            text,
-            m => $"{m.Groups["prefix"].Value}{m.Groups["key"].Value}=***"
-        );
+    public static string Mask(string text) =>
+        string.IsNullOrEmpty(text)
+            ? text
+            : _sensitiveRegex.Replace(
+                text,
+                m => $"{m.Groups["prefix"].Value}{m.Groups["key"].Value}=***"
+            );
+
+    public static string NormalizePanelUrl(string? configuredUrl, string defaultUrl)
+    {
+        if (string.IsNullOrWhiteSpace(configuredUrl))
+        {
+            return defaultUrl;
+        }
+
+        string trimmed = configuredUrl.Trim();
+        if (
+            !trimmed.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+            && !trimmed.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+        )
+        {
+            trimmed = "http://" + trimmed;
+        }
+
+        return Uri.TryCreate(trimmed, UriKind.Absolute, out _) ? trimmed : defaultUrl;
+    }
 
     /// <summary>
     /// 设置全局代理(如果配置了代理)

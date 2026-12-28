@@ -13,6 +13,7 @@ using Ray.BiliBiliTool.Web.Services.Pages.BiliAccount;
 using Serilog;
 using Serilog.Debugging;
 
+AssemblyCompatibilityResolver.Register();
 SelfLog.Enable(Console.Error);
 Log.Logger = new LoggerConfiguration().WriteTo.Console().CreateLogger();
 

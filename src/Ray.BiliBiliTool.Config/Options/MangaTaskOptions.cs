@@ -48,9 +48,9 @@ public class MangaTaskOptions : BaseConfigOptions
     public override Dictionary<string, string> ToConfigDictionary()
     {
         var dict = new Dictionary<string, string>
-            {
-                { $"{SectionName}:{nameof(CustomComicId)}", CustomComicId.ToString() },
-                { $"{SectionName}:{nameof(CustomEpId)}", CustomEpId.ToString() },
+        {
+            { $"{SectionName}:{nameof(CustomComicId)}", CustomComicId.ToString() },
+            { $"{SectionName}:{nameof(CustomEpId)}", CustomEpId.ToString() },
         };
 
         int i = 0;
@@ -63,7 +63,7 @@ public class MangaTaskOptions : BaseConfigOptions
             dict[$"{SectionName}:{nameof(CustomComics)}:{i}:{nameof(ComicReadTarget.EpId)}"] =
                 c.EpId.ToString();
             i++;
-            }
+        }
 
         dict[$"{SectionName}:{nameof(MangaReadCount)}"] = MangaReadCount.ToString();
         dict[$"{SectionName}:{nameof(UseSeasonBookList)}"] = UseSeasonBookList.ToString();

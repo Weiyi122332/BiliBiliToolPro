@@ -178,15 +178,15 @@ public class MangaDomainService(
             int displayIdx = idx + 1;
             try
             {
-        BiliApiResponse response = await mangaApi.ReadManga(
-            _dailyTaskOptions.DevicePlatform,
+                BiliApiResponse response = await mangaApi.ReadManga(
+                    _dailyTaskOptions.DevicePlatform,
                     comicId,
                     epId,
-            ck.ToString()
-        );
+                    ck.ToString()
+                );
 
-        if (response.Code == 0)
-        {
+                if (response.Code == 0)
+                {
                     successCount++;
                     logger.LogInformation(
                         "【漫画阅读】{Idx}/{Total} comic_id={ComicId} ep_id={EpId} 成功",
@@ -195,9 +195,9 @@ public class MangaDomainService(
                         comicId,
                         epId
                     );
-        }
-        else
-        {
+                }
+                else
+                {
                     logger.LogInformation(
                         "【漫画阅读】{Idx}/{Total} comic_id={ComicId} ep_id={EpId} 失败",
                         displayIdx,
@@ -205,9 +205,9 @@ public class MangaDomainService(
                         comicId,
                         epId
                     );
-            logger.LogInformation("【原因】{msg}", response.Message);
-        }
-    }
+                    logger.LogInformation("【原因】{msg}", response.Message);
+                }
+            }
             catch (Exception ex)
             {
                 logger.LogError(

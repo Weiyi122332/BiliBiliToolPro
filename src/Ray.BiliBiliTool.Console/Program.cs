@@ -14,6 +14,8 @@ public class Program
 {
     public static async Task<int> Main(string[] args)
     {
+        AssemblyCompatibilityResolver.Register();
+
         System.Console.CancelKeyPress += (sender, eventArgs) =>
         {
             eventArgs.Cancel = true;
@@ -42,6 +44,7 @@ public class Program
 
     public static IHost CreateHost(string[] args)
     {
+        AssemblyCompatibilityResolver.Register();
         IHost host = CreateHostBuilder(args).UseConsoleLifetime().Build();
         Global.ServiceProviderRoot = host.Services;
         return host;
